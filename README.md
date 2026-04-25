@@ -122,11 +122,14 @@ bun run keygen
 #    register it with the PER, write keys/demo-state.json
 bun run setup
 
-# 4a. Deterministic demo (no LLM):
+# 4. Deterministic demo (no LLM, reliable):
 bun run demo --no-llm
 
-# 4b. LLM-driven demo (any OpenAI-compatible gateway):
-LLM_BASE_URL=… LLM_API_KEY=… LLM_MODEL=… bun run demo
+# Optional — LLM-driven mode. Requires user-supplied creds for any
+# OpenAI-compatible gateway (TokenRouter, OpenAI, OpenRouter, etc.).
+# Untested in CI; falls back to errors if your gateway doesn't support
+# tool-calling on the chosen model. Use --no-llm for repro.
+# LLM_BASE_URL=… LLM_API_KEY=… LLM_MODEL=… bun run demo
 ```
 
 ## Repository layout
