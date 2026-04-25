@@ -1,2 +1,90 @@
-// Demo entry point. Wired in a later commit once the plugin is implemented.
-console.log("cloak-kit demo: payroll — bootstrap pending implementation.");
+// Demo CLI:
+//   bun run start                                   # uses default sprint prompt
+//   bun run start "<your own prompt>"
+//   bun run start --no-llm                          # bypass LLM, run hardcoded payroll
+//
+// Reads keys from ./keys/, mint from $DEMO_MINT (set by setup.ts), and prints
+// a public-vs-private view of the on-chain footprint at the end.
+
+import "dotenv/config";
+import chalk from "chalk";
+import { payManyPrivately } from "solana-agent-kit-plugin-magicblock-private-payments";
+import { buildAgent, loadWorkers } from "./agent.js";
+import { runOrchestrator } from "./orchestrator.js";
+import { printDualView, type PayrollResult } from "./viewer.js";
+
+const DEFAULT_PROMPT = `Sprint 7 just shipped. Pay the contractors their share:
+- alice: 40 hours at $50/hr
+- bob:   32 hours at $50/hr
+- carol: 45 hours at $40/hr
+- dave:  20 hours at $60/hr
+- eve:   16 hours at $75/hr
+
+Use private transfers. Memo each payment "Sprint 7 — <name>".`;
+
+function parseArgs(): { prompt: string; useLLM: boolean } {
+  const args = process.argv.slice(2);
+  const useLLM = !args.includes("--no-llm");
+  const prompt =
+    args.filter((a) => !a.startsWith("--")).join(" ") || DEFAULT_PROMPT;
+  return { prompt, useLLM };
+}
+
+async function main(): Promise<void> {
+  const mint = process.env.DEMO_MINT;
+  if (!mint) {
+    console.error(chalk.red("DEMO_MINT not set. Run `bun run setup` first."));
+    process.exit(1);
+  }
+
+  const { prompt, useLLM } = parseArgs();
+  const cluster = (process.env.SOLANA_CLUSTER ?? "devnet") as "devnet" | "mainnet";
+
+  console.log(chalk.bold("cloak-kit demo: private agent payroll\n"));
+  console.log(chalk.dim(`mint     : ${mint}`));
+  console.log(chalk.dim(`cluster  : ${cluster}`));
+  console.log(chalk.dim(`mode     : ${useLLM ? "LLM-driven" : "deterministic (--no-llm)"}\n`));
+
+  const agent = buildAgent();
+  const workers = loadWorkers();
+  if (workers.length === 0) {
+    console.error(chalk.red("No workers found. Run `bun run keygen` first."));
+    process.exit(1);
+  }
+
+  let result: PayrollResult;
+
+  if (useLLM) {
+    console.log(chalk.bold("agent prompt:"));
+    console.log(chalk.dim("  " + prompt.split("\n").join("\n  ")) + "\n");
+
+    const { lastResult } = await runOrchestrator(agent, prompt, {
+      mint,
+      cluster,
+      sprintNumber: 7,
+    });
+    result = lastResult as PayrollResult;
+  } else {
+    // Hardcoded payroll for deterministic demo runs.
+    const payments = [
+      { to: workers[0]!.pubkey, amount: "2000000000", memo: "Sprint 7 — alice" },
+      { to: workers[1]!.pubkey, amount: "1600000000", memo: "Sprint 7 — bob" },
+      { to: workers[2]!.pubkey, amount: "1800000000", memo: "Sprint 7 — carol" },
+      { to: workers[3]!.pubkey, amount: "1200000000", memo: "Sprint 7 — dave" },
+      { to: workers[4]!.pubkey, amount: "1200000000", memo: "Sprint 7 — eve" },
+    ];
+    result = await payManyPrivately(agent, {
+      mint,
+      payments,
+      cluster,
+      autoDeposit: true,
+    });
+  }
+
+  printDualView(mint, result, workers);
+}
+
+main().catch((e) => {
+  console.error(chalk.red("Demo failed:"), e);
+  process.exit(1);
+});
