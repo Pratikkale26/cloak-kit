@@ -13,9 +13,12 @@ build/
 .env.local
 .env.*.local
 
-# Keypairs (NEVER commit) — only .json files in keys/ are ignored
+# Keypairs and per-run state (NEVER commit) — match keys/ at any depth
+keys/**/*.json
 keys/*.json
 !keys/.gitkeep
+!**/keys/.gitkeep
+.env.local
 
 # Logs
 *.log
