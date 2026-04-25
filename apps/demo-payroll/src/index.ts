@@ -30,10 +30,21 @@ function parseArgs(): { prompt: string; useLLM: boolean } {
   return { prompt, useLLM };
 }
 
+function loadDemoState(): { mint: string; cluster: "devnet" | "mainnet" } | undefined {
+  const fs = require("node:fs") as typeof import("node:fs");
+  if (!fs.existsSync("keys/demo-state.json")) return undefined;
+  const s = JSON.parse(fs.readFileSync("keys/demo-state.json", "utf-8")) as {
+    mint: string;
+    cluster: "devnet" | "mainnet";
+  };
+  return s;
+}
+
 async function main(): Promise<void> {
-  const mint = process.env.DEMO_MINT;
+  const state = loadDemoState();
+  const mint = process.env.DEMO_MINT ?? state?.mint;
   if (!mint) {
-    console.error(chalk.red("DEMO_MINT not set. Run `bun run setup` first."));
+    console.error(chalk.red("No mint found. Run `bun run setup` first (writes keys/demo-state.json)."));
     process.exit(1);
   }
 
@@ -65,13 +76,14 @@ async function main(): Promise<void> {
     });
     result = lastResult as PayrollResult;
   } else {
-    // Hardcoded payroll for deterministic demo runs.
+    // Hardcoded payroll for deterministic demo runs. Amounts in base units
+    // (6 decimals): 1.0 = 1_000_000. Total = 18.0 of demo token.
     const payments = [
-      { to: workers[0]!.pubkey, amount: "2000000000", memo: "Sprint 7 — alice" },
-      { to: workers[1]!.pubkey, amount: "1600000000", memo: "Sprint 7 — bob" },
-      { to: workers[2]!.pubkey, amount: "1800000000", memo: "Sprint 7 — carol" },
-      { to: workers[3]!.pubkey, amount: "1200000000", memo: "Sprint 7 — dave" },
-      { to: workers[4]!.pubkey, amount: "1200000000", memo: "Sprint 7 — eve" },
+      { to: workers[0]!.pubkey, amount: 5_000_000, memo: "Sprint 7 — alice" },
+      { to: workers[1]!.pubkey, amount: 4_000_000, memo: "Sprint 7 — bob" },
+      { to: workers[2]!.pubkey, amount: 3_500_000, memo: "Sprint 7 — carol" },
+      { to: workers[3]!.pubkey, amount: 3_000_000, memo: "Sprint 7 — dave" },
+      { to: workers[4]!.pubkey, amount: 2_500_000, memo: "Sprint 7 — eve" },
     ];
     result = await payManyPrivately(agent, {
       mint,

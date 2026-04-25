@@ -205,19 +205,24 @@ export async function payManyPrivately(
 
   let depositSignature: string | undefined;
   if (input.autoDeposit ?? true) {
-    const bal = await getPrivateBalance(agent, { mint: input.mint, cluster });
-    const have = BigInt(bal.balance ?? "0");
-    if (have < total) {
-      const shortfall = total - have;
-      const deposit = await privateDeposit(agent, {
-        amount: shortfall.toString(),
-        mint: input.mint,
-        cluster,
-      });
-      depositSignature = deposit.signature;
-    }
+    // The private-balance endpoint requires a TEE-issued auth token (out of
+    // scope for v0.1). We deposit the full total unconditionally instead.
+    // Future: drop this once getAuthToken() flow is wired through the plugin
+    // and we can read existing private balance to avoid over-depositing.
+    const deposit = await privateDeposit(agent, {
+      amount: total.toString(),
+      mint: input.mint,
+      cluster,
+    });
+    depositSignature = deposit.signature;
   }
 
+  // Privacy comes from `visibility: "private"`: the API routes the transfer
+  // through the TEE-backed validator program. We keep from/to on the base
+  // chain because that's the well-supported broadcast path in the current
+  // public devnet — sourcing from ephemeral state would require the per-
+  // validator ER endpoint to accept a tx with the API's blockhash, which
+  // races against ER's sub-second block height advance.
   const transfers: Array<{ to: string; amount: string; signature: string }> =
     [];
   for (const p of input.payments) {

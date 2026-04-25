@@ -34,7 +34,10 @@ export function loadWorkers(): Array<{ name: string; pubkey: string }> {
     process.env.WORKERS_KEYPAIR_DIR ?? "./keys/workers";
   const fs = require("node:fs") as typeof import("node:fs");
   if (!fs.existsSync(dir)) return [];
-  const files = fs.readdirSync(dir).filter((f: string) => f.endsWith(".json"));
+  const files = fs
+    .readdirSync(dir)
+    .filter((f: string) => f.endsWith(".json"))
+    .sort();
   return files.map((f: string) => {
     const name = f.replace(/\.json$/, "");
     const secret = JSON.parse(fs.readFileSync(`${dir}/${f}`, "utf-8")) as number[];
