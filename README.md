@@ -167,7 +167,15 @@ The repo's last clean end-to-end run on Solana devnet:
 | Deposit signature | [`3GQ2AXxb…`](https://solscan.io/tx/3GQ2AXxbgSpPiFNiGTxsW76m67Ka4LtVv6T45TXCV7ENs14tSLBxrpYe2tc7cLL25tbBCDT1yVEvJyXJU8353u42?cluster=devnet) |
 | Orchestrator | `GhQbixJoSsDkrMxa6myWycBcs3N8KCQy81aaLPWPJKsi` |
 
-Five private-transfer signatures from the same run settle to the orchestrator's PER state inside the TEE-backed validator; per-recipient breakdown is recoverable only via authenticated PER reads.
+### What's actually on-chain (verified)
+
+I parsed one of the private-transfer signatures from this run with `getTransaction` (`encoding: jsonParsed`) and walked the account keys + instructions:
+
+- **Recipient pubkey is NOT in the visible account list.** Walking the keys for the eve transfer (her address `AwvFCQK3…`), her pubkey doesn't appear among the 25 account keys touched by the tx. The keys include the orchestrator, mint, transfer queue, validator, vault PDAs, system/token programs — but no recipient.
+- **Per-recipient amount is NOT in parsed instruction data.** Two of the four instructions are unparsed program-data blobs (the PER program's calls); SPL transfer + amount aren't decodable from `jsonParsed`.
+- **Memos ARE plaintext.** The Memo Program writes UTF-8 on base layer regardless of `visibility: "private"`. The demo deliberately uses a uniform memo (`"Sprint 7"`) rather than per-worker labels — putting the recipient's name in the memo would defeat the privacy of the transfer.
+
+So the defensible claim is: *with `visibility: "private"` and a non-identifying memo, an outside observer learns that the orchestrator paid through the PER, but cannot decode who got how much from the on-chain data.*
 
 ## Devnet caveats
 

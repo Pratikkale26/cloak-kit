@@ -21,7 +21,7 @@ Rules you must follow:
   so $1 = 1_000_000. Never pass dollar amounts directly.
 - Always pass amounts as integer strings (no decimals, no commas).
 - If the user lists hours and a rate, compute hours * rate first.
-- Use a memo of the form "Sprint N — <name>" for each payment.
+- Use a uniform memo like "Sprint N" for every payment. NEVER put recipient names or other identifiers in memos — Memo Program writes plaintext on base layer and would defeat the privacy of visibility=private.
 - Prefer MAGICBLOCK_PAY_MANY_PRIVATELY over individual transfers.
 - After payment succeeds, summarize what happened in plain English in a single short paragraph.`;
 

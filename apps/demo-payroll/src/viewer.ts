@@ -31,7 +31,7 @@ export function printDualView(
   }
   console.log(`  ${chalk.dim(`+ ${result.transfers.length} private-transfer signatures (TEE-routed; recipient + amount not decodable from on-chain data)`)}`);
 
-  console.log("\n" + chalk.bgGreen.black.bold(" PRIVATE VIEW ") + chalk.dim("  what the rollup actually settled inside the TEE"));
+  console.log("\n" + chalk.bgGreen.black.bold(" PRIVATE VIEW ") + chalk.dim("  what the orchestrator instructed the rollup to settle"));
   for (const t of result.transfers) {
     const name = nameOf(t.to);
     console.log(
@@ -40,6 +40,7 @@ export function printDualView(
     );
   }
   console.log(chalk.dim(`  total: ${fmt(String(total))} across ${result.transfers.length} private transfers`));
-  console.log(chalk.dim(`  workers can withdraw their share from PER on their own schedule via MAGICBLOCK_PRIVATE_WITHDRAW`));
+  console.log(chalk.dim(`  → recipient pubkeys + per-recipient amounts NOT present in on-chain account keys`));
+  console.log(chalk.dim(`  → workers materialize their share via MAGICBLOCK_PRIVATE_WITHDRAW on their own schedule`));
   console.log("");
 }

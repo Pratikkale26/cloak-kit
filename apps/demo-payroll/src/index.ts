@@ -78,12 +78,18 @@ async function main(): Promise<void> {
   } else {
     // Hardcoded payroll for deterministic demo runs. Amounts in base units
     // (6 decimals): 1.0 = 1_000_000. Total = 18.0 of demo token.
+    //
+    // Memos are deliberately uniform ("Sprint 7") rather than per-worker.
+    // The Memo Program writes plaintext UTF-8 on base layer — anything you
+    // put there is fully public, even on a private transfer. Per-recipient
+    // labels would defeat the privacy of `visibility: "private"` (which
+    // does obscure recipient pubkey and amount, but not memos).
     const payments = [
-      { to: workers[0]!.pubkey, amount: 5_000_000, memo: "Sprint 7 — alice" },
-      { to: workers[1]!.pubkey, amount: 4_000_000, memo: "Sprint 7 — bob" },
-      { to: workers[2]!.pubkey, amount: 3_500_000, memo: "Sprint 7 — carol" },
-      { to: workers[3]!.pubkey, amount: 3_000_000, memo: "Sprint 7 — dave" },
-      { to: workers[4]!.pubkey, amount: 2_500_000, memo: "Sprint 7 — eve" },
+      { to: workers[0]!.pubkey, amount: 5_000_000, memo: "Sprint 7" },
+      { to: workers[1]!.pubkey, amount: 4_000_000, memo: "Sprint 7" },
+      { to: workers[2]!.pubkey, amount: 3_500_000, memo: "Sprint 7" },
+      { to: workers[3]!.pubkey, amount: 3_000_000, memo: "Sprint 7" },
+      { to: workers[4]!.pubkey, amount: 2_500_000, memo: "Sprint 7" },
     ];
     result = await payManyPrivately(agent, {
       mint,
