@@ -1,0 +1,27 @@
+{
+  "name": "cloak-kit-demo-payroll",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Showcase: an orchestrator AI agent that pays N worker addresses privately via MagicBlock Private Ephemeral Rollups",
+  "type": "module",
+  "scripts": {
+    "start": "bun run src/index.ts",
+    "keygen": "bun run scripts/keygen.ts",
+    "airdrop": "bun run scripts/airdrop.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.95.4",
+    "@solana/spl-token": "^0.4.9",
+    "chalk": "^5.3.0",
+    "dotenv": "^16.4.5",
+    "openai": "^4.71.0",
+    "solana-agent-kit": "^2.0.0",
+    "solana-agent-kit-plugin-magicblock-private-payments": "workspace:*",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "typescript": "^5.6.3"
+  }
+}

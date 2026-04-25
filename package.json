@@ -1,0 +1,31 @@
+{
+  "name": "cloak-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Private payments plugin for Solana Agent Kit, powered by MagicBlock Private Ephemeral Rollups",
+  "license": "MIT",
+  "author": "Pratik Kale <pratikkale7661@gmail.com>",
+  "homepage": "https://github.com/Pratikkale26/cloak-kit",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Pratikkale26/cloak-kit.git"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "bun run --cwd packages/plugin-magicblock build",
+    "typecheck": "bun run --cwd packages/plugin-magicblock typecheck && bun run --cwd apps/demo-payroll typecheck",
+    "demo": "bun run --cwd apps/demo-payroll start",
+    "keygen": "bun run --cwd apps/demo-payroll keygen",
+    "airdrop": "bun run --cwd apps/demo-payroll airdrop"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "@types/node": "^22.9.0"
+  },
+  "engines": {
+    "bun": ">=1.1.0"
+  }
+}
