@@ -52,6 +52,7 @@ export class PERClient {
       initAtasIfMissing: true,
       idempotent: true,
       ...input,
+      amount: toAmount(input.amount),
       cluster: input.cluster ?? this.cluster,
     });
   }
@@ -74,11 +75,15 @@ export class PERClient {
     initAtasIfMissing?: boolean;
     initVaultIfMissing?: boolean;
   }): Promise<UnsignedTx> {
+    // Only auto-init recipient ATAs by default. Setting initIfMissing or
+    // initVaultIfMissing on a transfer pushes the unsigned tx past Solana's
+    // 1232-byte cap because each adds program-init instructions. Vault and
+    // sender-side state should already exist from the prior deposit/init-mint;
+    // any caller who needs them set on transfer can opt in explicitly.
     return this.post("/v1/spl/transfer", {
-      initIfMissing: true,
       initAtasIfMissing: true,
-      initVaultIfMissing: true,
       ...input,
+      amount: toAmount(input.amount),
       cluster: input.cluster ?? this.cluster,
     });
   }
@@ -99,6 +104,7 @@ export class PERClient {
       initAtasIfMissing: true,
       idempotent: true,
       ...input,
+      amount: toAmount(input.amount),
       cluster: input.cluster ?? this.cluster,
     });
   }
@@ -207,9 +213,34 @@ async function parseResponse<T>(res: Response, path: string): Promise<T> {
     const apiErr = json as ApiError;
     const code = apiErr.error?.code ?? "UNKNOWN";
     const msg = apiErr.error?.message ?? `HTTP ${res.status}`;
-    throw new PERApiError(`MagicBlock ${path}: ${code} — ${msg}`, res.status, apiErr);
+    const issues = apiErr.error?.issues
+      ? "\n  " +
+        apiErr.error.issues
+          .map((i) => `${i.path.join(".")}: ${i.message} (${i.code})`)
+          .join("\n  ")
+      : "";
+    throw new PERApiError(`MagicBlock ${path}: ${code} — ${msg}${issues}`, res.status, apiErr);
   }
   return json as T;
+}
+
+function toAmount(amount: number | string): number {
+  if (typeof amount === "number") return amount;
+  // Validation only: ensure no decimal/scientific.
+  if (!/^[1-9]\d*$/.test(amount)) {
+    throw new Error(
+      `Invalid amount "${amount}" — must be a positive base-unit integer (no decimals).`,
+    );
+  }
+  const n = Number(amount);
+  if (!Number.isSafeInteger(n)) {
+    throw new Error(
+      `Amount ${amount} exceeds JS safe-integer range. The Private Payments API ` +
+        `expects amount as a number; values above 2^53-1 are not currently supported. ` +
+        `If you need this, slice the payment.`,
+    );
+  }
+  return n;
 }
 
 export class PERApiError extends Error {
