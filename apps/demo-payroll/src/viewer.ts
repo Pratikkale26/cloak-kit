@@ -24,14 +24,14 @@ export function printDualView(
 
   console.log("\n" + chalk.bgRed.white.bold(" PUBLIC VIEW ") + chalk.dim("  what outside observers see on-chain"));
   if (result.depositSignature) {
-    console.log(`  ${chalk.green("✔")} deposit ${chalk.bold(fmt(String(total)))} of ${chalk.cyan(mint.slice(0, 8) + "…")} into PER`);
+    console.log(`  ${chalk.green("✔")} deposit ${chalk.bold(fmt(String(total)))} of ${chalk.cyan(mint.slice(0, 8) + "…")} into PER vault`);
     console.log(`     sig: ${chalk.dim(result.depositSignature)}`);
   } else {
     console.log(chalk.dim(`  (no deposit — orchestrator already had sufficient private balance)`));
   }
-  console.log(`  ${chalk.red("✘")} ${chalk.dim(`recipients, per-recipient amounts, memos: not on-chain`)}`);
+  console.log(`  ${chalk.dim(`+ ${result.transfers.length} private-transfer signatures (TEE-routed; recipient + amount not decodable from on-chain data)`)}`);
 
-  console.log("\n" + chalk.bgGreen.black.bold(" PRIVATE VIEW ") + chalk.dim("  what the orchestrator + rollup actually settled"));
+  console.log("\n" + chalk.bgGreen.black.bold(" PRIVATE VIEW ") + chalk.dim("  what the rollup actually settled inside the TEE"));
   for (const t of result.transfers) {
     const name = nameOf(t.to);
     console.log(
@@ -40,5 +40,6 @@ export function printDualView(
     );
   }
   console.log(chalk.dim(`  total: ${fmt(String(total))} across ${result.transfers.length} private transfers`));
+  console.log(chalk.dim(`  workers can withdraw their share from PER on their own schedule via MAGICBLOCK_PRIVATE_WITHDRAW`));
   console.log("");
 }
