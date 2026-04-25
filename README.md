@@ -155,6 +155,20 @@ cloak-kit/
          └─ index.ts            # CLI entry
 ```
 
+## Live devnet artifacts
+
+The repo's last clean end-to-end run on Solana devnet:
+
+| Item | Value |
+|---|---|
+| Demo SPL mint | [`B14ZfBAefJWVff8ABk6q23YjwSLaRjMdhacfzkK4VLH9`](https://solscan.io/token/B14ZfBAefJWVff8ABk6q23YjwSLaRjMdhacfzkK4VLH9?cluster=devnet) |
+| PER transfer queue | `FcMkKoZux8cDMd65QZybDGpAZNCyAUYK2HrFoA55WbfQ` |
+| Init-mint signature | [`xwnFmrYY…`](https://solscan.io/tx/xwnFmrYYjpT1xfg1z92yLBkCYWrNEZxGPZko6quj561zNhTggKaWrF1UHkarM3E5KqdCkQHp4JxCHkC8ww1xZEw?cluster=devnet) |
+| Deposit signature | [`3GQ2AXxb…`](https://solscan.io/tx/3GQ2AXxbgSpPiFNiGTxsW76m67Ka4LtVv6T45TXCV7ENs14tSLBxrpYe2tc7cLL25tbBCDT1yVEvJyXJU8353u42?cluster=devnet) |
+| Orchestrator | `GhQbixJoSsDkrMxa6myWycBcs3N8KCQy81aaLPWPJKsi` |
+
+Five private-transfer signatures from the same run settle to the orchestrator's PER state inside the TEE-backed validator; per-recipient breakdown is recoverable only via authenticated PER reads.
+
 ## Devnet caveats
 
 Hackathon-time engineering trade-offs that future commits will harden:
