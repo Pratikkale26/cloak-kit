@@ -14,7 +14,7 @@ await agent.methods.privateTransfer({ to, amount: 1_000_000, mint: USDC });
 
 ## Why this exists
 
-When you give an AI agent a Solana wallet and tools, every action it takes is public. Competitors copy alpha trades, suppliers see your spend pattern, and agent-to-agent (A2A) flows leak who paid whom for what. MagicBlock's PERs run validators in TEEs (Intel TDX) and accept encrypted recipient instructions, so an outside observer sees only that *something* happened — not who, not how much.
+When you give an AI agent a Solana wallet and tools, every action it takes is public. Competitors copy alpha trades, suppliers see your spend pattern, and agent-to-agent (A2A) flows leak who paid whom for what. MagicBlock's PERs run validators inside Intel TDX-backed Trusted Execution Environments — recipient breakdown and amounts of private transfers happen *inside* the TEE and are never emitted on-chain. An outside observer sees only that the agent deposited into the rollup, not who got paid or how much.
 
 `cloak-kit` is the missing glue between MagicBlock's REST + MCP API and the Solana Agent Kit plugin contract. No equivalent integration existed at the time of writing.
 

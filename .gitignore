@@ -37,3 +37,6 @@ coverage/
 
 # Local Solana ledger (in case test-validator is run from here)
 test-ledger/
+
+# Throwaway smoke-test scripts (kept local for velocity, not committed)
+scratch/
