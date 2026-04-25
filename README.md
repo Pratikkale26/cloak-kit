@@ -164,10 +164,10 @@ The repo's last clean end-to-end run on Solana devnet:
 
 | Item | Value |
 |---|---|
-| Demo SPL mint | [`B14ZfBAefJWVff8ABk6q23YjwSLaRjMdhacfzkK4VLH9`](https://solscan.io/token/B14ZfBAefJWVff8ABk6q23YjwSLaRjMdhacfzkK4VLH9?cluster=devnet) |
-| PER transfer queue | `FcMkKoZux8cDMd65QZybDGpAZNCyAUYK2HrFoA55WbfQ` |
-| Init-mint signature | [`xwnFmrYY…`](https://solscan.io/tx/xwnFmrYYjpT1xfg1z92yLBkCYWrNEZxGPZko6quj561zNhTggKaWrF1UHkarM3E5KqdCkQHp4JxCHkC8ww1xZEw?cluster=devnet) |
-| Deposit signature | [`3GQ2AXxb…`](https://solscan.io/tx/3GQ2AXxbgSpPiFNiGTxsW76m67Ka4LtVv6T45TXCV7ENs14tSLBxrpYe2tc7cLL25tbBCDT1yVEvJyXJU8353u42?cluster=devnet) |
+| Demo SPL mint | [`DTi7mGhmQry7nPcAcRgyWxfVdZQvXJHiz13BiV33iUa2`](https://solscan.io/token/DTi7mGhmQry7nPcAcRgyWxfVdZQvXJHiz13BiV33iUa2?cluster=devnet) |
+| PER transfer queue | `ChuGk6NSV6PFkzZQ5jfSXeEjxx9BehSenmsKjPsmb4fX` |
+| Init-mint signature | [`64MKz3bp…`](https://solscan.io/tx/64MKz3bpxwXefisbhPy537Lb5SjkdP5DkuuupUNLSGterUDdyNfjb4pqzAcSVdVp5bEbamyoFWKe34pe9Rj7yDXq?cluster=devnet) |
+| Deposit signature | [`5tvPNNBy…`](https://solscan.io/tx/5tvPNNByr9Ejwwc7a8ekKTuf2iaDHuMjc1RLc66MjVCaGue75vSC2xuYbP3ZX4Sg3Li1akWUL8V5oBxwD2VRkFTy?cluster=devnet) |
 | Orchestrator | `GhQbixJoSsDkrMxa6myWycBcs3N8KCQy81aaLPWPJKsi` |
 
 ### What's actually on-chain (verified)
